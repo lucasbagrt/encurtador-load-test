@@ -1,0 +1,10 @@
+# Force LF for shell scripts, Dockerfiles, and yaml — these execute / are
+# consumed by Linux containers. CRLF in a shebang breaks the kernel exec.
+*.sh         text eol=lf
+Dockerfile   text eol=lf
+*.dockerfile text eol=lf
+*.yaml       text eol=lf
+*.yml        text eol=lf
+*.conf       text eol=lf
+nginx.conf   text eol=lf
+*.sql        text eol=lf
