@@ -24,6 +24,7 @@ services:
       - "wal_compression=on"
     volumes:
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U urls -d urls"]
       interval: 2s
@@ -87,3 +88,6 @@ services:
         limits:
           cpus: "0.15"
           memory: 64M
+
+volumes:
+  pgdata:
