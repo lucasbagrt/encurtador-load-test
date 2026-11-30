@@ -89,14 +89,15 @@ public static class Endpoints
     {
         await using var conn = await ds.OpenConnectionAsync(ct);
 
-        // Existence check + count + last_click in one round trip.
+        // URL (also the existence check) + count + last_click in one round trip.
+        string url;
         long clickCount;
         DateTime? lastClickAt;
         {
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
                 SELECT
-                    (SELECT 1 FROM short_url WHERE code = $1) AS exists_flag,
+                    (SELECT url FROM short_url WHERE code = $1) AS url,
                     COUNT(*) AS click_count,
                     MAX(ts) AS last_click_at
                 FROM click
@@ -110,6 +111,7 @@ public static class Endpoints
             if (await reader.IsDBNullAsync(0, ct))
                 return Results.NotFound();
 
+            url = reader.GetString(0);
             clickCount = reader.GetInt64(1);
             lastClickAt = await reader.IsDBNullAsync(2, ct) ? null : reader.GetDateTime(2);
         }
@@ -128,10 +130,13 @@ public static class Endpoints
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
-                topReferers.Add(new TopReferer(reader.GetString(0), reader.GetInt64(1)));
+            {
+                var host = reader.GetString(0);
+                topReferers.Add(new TopReferer(host.Length == 0 ? "(direct)" : host, reader.GetInt64(1)));
+            }
         }
 
-        return Results.Ok(new StatsResponse(code, clickCount, lastClickAt, topReferers));
+        return Results.Ok(new StatsResponse(code, url, clickCount, lastClickAt, topReferers));
     }
 
     // === GET /admin/contagem-codes ==========================================
@@ -159,7 +164,8 @@ public record ShortenResponse(
     [property: JsonPropertyName("short_url")] string ShortUrl);
 public record StatsResponse(
     [property: JsonPropertyName("code")] string Code,
-    [property: JsonPropertyName("click_count")] long ClickCount,
+    [property: JsonPropertyName("url")] string Url,
+    [property: JsonPropertyName("clicks")] long Clicks,
     [property: JsonPropertyName("last_click_at")] DateTime? LastClickAt,
     [property: JsonPropertyName("top_referers")] IReadOnlyList<TopReferer> TopReferers);
 public record TopReferer(
