@@ -20,7 +20,7 @@ docker-compose stack capped at **1.5 vCPU + 768 MB** total across:
 |--------|------------------------------|---------------------------------------------------------------|
 | POST   | `/shorten`                   | `201` + `Location: /r/<code>` + `{"code","short_url"}`        |
 | GET    | `/r/{code}`                  | `301` redirect to original URL (counts the click + referer)   |
-| GET    | `/stats/{code}`              | `{click_count,last_click_at,top_referers}`                    |
+| GET    | `/stats/{code}`              | `{code,url,clicks,last_click_at,top_referers}`                    |
 | GET    | `/admin/contagem-codes`      | plain integer (exact `COUNT(*)` of `short_url`)               |
 
 ## Run locally
