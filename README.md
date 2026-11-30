@@ -43,10 +43,11 @@ curl -s   http://localhost:9999/admin/contagem-codes   # → 1
 docker compose down -v
 ```
 
-## Run the full Gatling scoring suite
+## Run the full scoring suite (k6)
 
 Clone the test-suite repo alongside this one and point its `score.sh` at the
-participant directory:
+participant directory (needs bash and Docker with Compose >= 2.24; on Windows use
+Git Bash or WSL):
 
 ```bash
 gh repo clone lucasbagrt/praxi-encurtador-urls
@@ -54,8 +55,10 @@ cd praxi-encurtador-urls
 bash runner/score.sh ../encurtador-load-test/participantes/lucasbagrt
 ```
 
-Outputs a `praxi-result.json` with `success / functionality_score /
-performance_score / failure_reason`.
+Prints the (unofficial, local) score and writes a `praxi-result.json` with
+`success / functionality_score / performance_score / failure_reason / metrics`.
+The local score does not count for the ranking; see the suite's `INSTRUCOES.md`
+("Treino local") for the parameters and the official-evaluation differences.
 
 ## Architecture notes
 
